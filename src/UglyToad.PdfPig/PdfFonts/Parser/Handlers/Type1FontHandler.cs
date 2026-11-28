@@ -136,9 +136,11 @@
 
             var encoding = encodingReader.Read(dictionary, descriptor, fromFont);
 
-            if (encoding is null && font != null && font.TryGetFirst(out var t1FontReplacement) && t1FontReplacement.Encoding?.Count > 0)
+            if (encoding is null && font != null)
             {
-                encoding = new BuiltInEncoding(t1FontReplacement.Encoding);
+                // Without /Encoding the codes map to glyph names through the built-in encoding of the font program,
+                // Type 1 or CFF.
+                encoding = fromFont;
             }
 
             AdobeFontMetrics? standard14Metrics = null;
