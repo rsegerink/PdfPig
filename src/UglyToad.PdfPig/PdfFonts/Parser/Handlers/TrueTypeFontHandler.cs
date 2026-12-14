@@ -154,6 +154,7 @@
                                  && font.TableRegister.PostScriptTable?.GlyphNames != null)
             {
                 var postscript = font.TableRegister.PostScriptTable;
+                var macRomanCMap = font.MacRomanCMap;
 
                 // Synthesize an encoding
                 var fakeEncoding = new Dictionary<int, string>();
@@ -161,10 +162,22 @@
                 {
                     if (font.TableRegister.CMapTable.TryGetGlyphIndex(i, out var index))
                     {
+                        string? macName;
                         string glyphName;
                         if (index >= 0 && index < postscript.GlyphNames.Count)
                         {
                             glyphName = postscript.GlyphNames[index];
+                        }
+                        else if (macRomanCMap != null
+                                 && macRomanCMap.CharacterCodeToGlyphIndex(i) != 0
+                                 && MacRomanEncoding.Instance.CodeToNameMap.TryGetValue(i, out macName)
+                                 && macName != null)
+                        {
+                            // No glyph names (post format 3). A (1,0) Macintosh Roman subtable is keyed by
+                            // Mac Roman character codes, so that is the font's own built-in encoding for
+                            // this code (PDF 32000-1 9.6.6.4). E.g. Docusign subsets: 0x91 is edieresis, not
+                            // the glyph index.
+                            glyphName = macName;
                         }
                         else
                         {
